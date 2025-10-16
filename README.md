@@ -7,6 +7,7 @@ A mobile-first 4-step wizard form designed to capture qualified salon owner lead
 - ✨ **4-Step Wizard Flow**: About You → Salon Details → Media → Review
 - 📱 **Mobile-Optimized**: Touch-friendly UI with sticky navigation
 - 🔐 **OTP Verification**: Mobile number verification (mock implementation)
+- 📍 **Location Detection**: Auto-fill city/pincode using GPS (Nominatim reverse geocoding)
 - 📸 **Image Uploads**: Menu card + gallery photos with client-side compression
 - 💾 **Auto-Save**: Form data persists in localStorage
 - 🚀 **Webhook Integration**: Submits data to external endpoint
@@ -51,7 +52,8 @@ A mobile-first 4-step wizard form designed to capture qualified salon owner lead
 ### Step 2: Salon Details
 - Salon/outlet name
 - Google Maps link (validated)
-- City and pincode
+- **Location Detection**: One-click "Use My Location" button to auto-fill city and pincode using GPS
+- City and pincode (manual entry or auto-filled)
 - Optional full address
 
 ### Step 3: Media Upload

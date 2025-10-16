@@ -34,6 +34,7 @@ Preferred communication style: Simple, everyday language.
 - UTM parameter tracking from URL query strings
 - Webhook submission to external endpoint (configurable via WEBHOOK_URL env var)
 - Mobile-optimized UI with sticky header/footer navigation
+- GPS location detection with reverse geocoding (auto-fills city/pincode)
 
 ### Testing
 - End-to-end test completed successfully
@@ -41,6 +42,7 @@ Preferred communication style: Simple, everyday language.
 - OTP send/verify workflow tested
 - Form persistence across steps validated
 - Navigation and validation confirmed working
+- Location detection tested with GPS and reverse geocoding (auto-fills Mumbai/400070)
 
 ## System Architecture
 
