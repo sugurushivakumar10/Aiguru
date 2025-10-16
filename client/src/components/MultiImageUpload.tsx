@@ -19,19 +19,29 @@ export default function MultiImageUpload({
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const compressImage = async (file: File): Promise<string> => {
+  const compressImage = async (file: File): Promise<File> => {
     const options = {
       maxSizeMB: 1,
       maxWidthOrHeight: 1600,
       useWebWorker: true,
     };
 
-    const compressedFile = await imageCompression(file, options);
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result as string);
-      reader.readAsDataURL(compressedFile);
+    return await imageCompression(file, options);
+  };
+
+  const uploadImage = async (file: File): Promise<string> => {
+    const formData = new FormData();
+    formData.append('image', file);
+
+    const response = await fetch('/api/upload', {
+      method: 'POST',
+      body: formData,
     });
+
+    if (!response.ok) throw new Error('Upload failed');
+
+    const result = await response.json();
+    return result.url;
   };
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -41,9 +51,11 @@ export default function MultiImageUpload({
     setUploading(true);
     try {
       const compressed = await Promise.all(files.map(compressImage));
-      onChange([...value, ...compressed].slice(0, max));
+      const uploaded = await Promise.all(compressed.map(uploadImage));
+      onChange([...value, ...uploaded].slice(0, max));
     } catch (error) {
       console.error('Upload error:', error);
+      alert('Failed to upload images');
     } finally {
       setUploading(false);
     }

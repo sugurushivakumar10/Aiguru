@@ -70,17 +70,48 @@ export default function WizardForm() {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const sendOTP = () => {
-    console.log('Sending OTP to', formData.mobile);
-    setShowOtp(true);
+  const sendOTP = async () => {
+    try {
+      const response = await fetch('/api/otp/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mobile: formData.mobile }),
+      });
+      
+      if (response.ok) {
+        setShowOtp(true);
+        console.log('OTP sent to', formData.mobile);
+      } else {
+        const error = await response.json();
+        alert(error.error || 'Failed to send OTP');
+      }
+    } catch (error) {
+      console.error('Send OTP error:', error);
+      alert('Failed to send OTP');
+    }
   };
 
   const verifyOTP = async (otp: string) => {
     setIsVerifying(true);
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    console.log('Verifying OTP:', otp);
-    updateField('otpVerified', true);
-    setIsVerifying(false);
+    try {
+      const response = await fetch('/api/otp/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mobile: formData.mobile, otp }),
+      });
+      
+      if (response.ok) {
+        updateField('otpVerified', true);
+      } else {
+        const error = await response.json();
+        alert(error.error || 'Invalid OTP');
+      }
+    } catch (error) {
+      console.error('Verify OTP error:', error);
+      alert('Failed to verify OTP');
+    } finally {
+      setIsVerifying(false);
+    }
   };
 
   const canProceedStep1 = formData.fullName.trim() && 
@@ -138,39 +169,51 @@ export default function WizardForm() {
 
     setIsSubmitting(true);
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const payload = {
-      full_name: formData.fullName,
-      mobile: `+91${formData.mobile}`,
-      otp_verified: formData.otpVerified,
-      salon_name: formData.salonName,
-      google_maps_url: formData.googleMapsUrl,
-      city: formData.city,
-      pincode: formData.pincode,
-      address: formData.address,
-      menu_card_url: formData.menuCardUrl,
-      gallery_urls: formData.galleryUrls,
-      source: {
-        utm_source: urlParams.get('utm_source') || '',
-        utm_medium: urlParams.get('utm_medium') || '',
-        utm_campaign: urlParams.get('utm_campaign') || '',
-        fbclid: urlParams.get('fbclid') || '',
-        referrer: document.referrer,
-      },
-      client_ts: new Date().toISOString(),
-      user_agent: navigator.userAgent,
-      consent: formData.consent,
-    };
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const payload = {
+        fullName: formData.fullName,
+        mobile: `+91${formData.mobile}`,
+        otpVerified: formData.otpVerified,
+        salonName: formData.salonName,
+        googleMapsUrl: formData.googleMapsUrl,
+        city: formData.city,
+        pincode: formData.pincode,
+        address: formData.address,
+        menuCardUrl: formData.menuCardUrl,
+        galleryUrls: formData.galleryUrls,
+        source: {
+          utm_source: urlParams.get('utm_source') || '',
+          utm_medium: urlParams.get('utm_medium') || '',
+          utm_campaign: urlParams.get('utm_campaign') || '',
+          fbclid: urlParams.get('fbclid') || '',
+          referrer: document.referrer,
+        },
+        userAgent: navigator.userAgent,
+        consent: formData.consent,
+      };
 
-    console.log('Submitting payload:', payload);
+      const response = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
 
-    await new Promise(resolve => setTimeout(resolve, 2000));
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Submission failed');
+      }
 
-    localStorage.setItem(SUBMISSION_COOKIE, new Date().toISOString());
-    localStorage.removeItem(STORAGE_KEY);
-    
-    setIsSubmitting(false);
-    setShowSuccess(true);
+      localStorage.setItem(SUBMISSION_COOKIE, new Date().toISOString());
+      localStorage.removeItem(STORAGE_KEY);
+      
+      setShowSuccess(true);
+    } catch (error) {
+      console.error('Submission error:', error);
+      alert(error instanceof Error ? error.message : 'Failed to submit application');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (showSuccess) {

@@ -15,19 +15,14 @@ export default function ImageUpload({ value, onChange, label, required }: ImageU
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
-  const compressImage = async (file: File): Promise<string> => {
+  const compressImage = async (file: File): Promise<File> => {
     const options = {
       maxSizeMB: 1,
       maxWidthOrHeight: 1600,
       useWebWorker: true,
     };
 
-    const compressedFile = await imageCompression(file, options);
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result as string);
-      reader.readAsDataURL(compressedFile);
-    });
+    return await imageCompression(file, options);
   };
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -36,10 +31,23 @@ export default function ImageUpload({ value, onChange, label, required }: ImageU
 
     setUploading(true);
     try {
-      const dataUrl = await compressImage(file);
-      onChange(dataUrl);
+      const compressedFile = await compressImage(file);
+      
+      const formData = new FormData();
+      formData.append('image', compressedFile);
+
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) throw new Error('Upload failed');
+
+      const result = await response.json();
+      onChange(result.url);
     } catch (error) {
       console.error('Upload error:', error);
+      alert('Failed to upload image');
     } finally {
       setUploading(false);
     }
