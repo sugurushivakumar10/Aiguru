@@ -1,0 +1,429 @@
+import { useState, useEffect } from "react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
+import { User, Building2, Camera } from "lucide-react";
+import WizardHeader from "@/components/WizardHeader";
+import WizardFooter from "@/components/WizardFooter";
+import PhoneInput from "@/components/PhoneInput";
+import OTPInput from "@/components/OTPInput";
+import ImageUpload from "@/components/ImageUpload";
+import MultiImageUpload from "@/components/MultiImageUpload";
+import ReviewCard, { ReviewItem } from "@/components/ReviewCard";
+import SuccessScreen from "@/components/SuccessScreen";
+
+interface FormData {
+  fullName: string;
+  mobile: string;
+  otpVerified: boolean;
+  salonName: string;
+  googleMapsUrl: string;
+  city: string;
+  pincode: string;
+  address: string;
+  menuCardUrl: string;
+  galleryUrls: string[];
+  consent: boolean;
+}
+
+const STORAGE_KEY = 'salon_wizard_form';
+const SUBMISSION_COOKIE = 'last_submission';
+
+export default function WizardForm() {
+  const [currentStep, setCurrentStep] = useState(1);
+  const [showOtp, setShowOtp] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [formData, setFormData] = useState<FormData>({
+    fullName: '',
+    mobile: '',
+    otpVerified: false,
+    salonName: '',
+    googleMapsUrl: '',
+    city: '',
+    pincode: '',
+    address: '',
+    menuCardUrl: '',
+    galleryUrls: [],
+    consent: false,
+  });
+
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        setFormData(JSON.parse(saved));
+      } catch (e) {
+        console.error('Failed to load saved data', e);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+  }, [formData]);
+
+  const updateField = <K extends keyof FormData>(field: K, value: FormData[K]) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const sendOTP = () => {
+    console.log('Sending OTP to', formData.mobile);
+    setShowOtp(true);
+  };
+
+  const verifyOTP = async (otp: string) => {
+    setIsVerifying(true);
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    console.log('Verifying OTP:', otp);
+    updateField('otpVerified', true);
+    setIsVerifying(false);
+  };
+
+  const canProceedStep1 = formData.fullName.trim() && 
+    formData.mobile.length === 10 && 
+    formData.otpVerified;
+
+  const isValidGoogleMapsUrl = (url: string) => {
+    if (!url) return true;
+    return url.includes('google.com/maps') || url.includes('g.page') || url.includes('goo.gl/maps');
+  };
+
+  const canProceedStep2 = formData.salonName.trim() && 
+    formData.city.trim() && 
+    formData.pincode.length === 6 &&
+    isValidGoogleMapsUrl(formData.googleMapsUrl);
+
+  const canProceedStep3 = formData.menuCardUrl && formData.galleryUrls.length >= 3;
+
+  const canSubmit = canProceedStep1 && canProceedStep2 && canProceedStep3 && formData.consent;
+
+  const handleNext = () => {
+    if (currentStep < 4) {
+      setCurrentStep(currentStep + 1);
+      window.scrollTo(0, 0);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+      window.scrollTo(0, 0);
+    }
+  };
+
+  const checkDuplicateSubmission = () => {
+    const lastSubmit = localStorage.getItem(SUBMISSION_COOKIE);
+    if (lastSubmit) {
+      const lastTime = new Date(lastSubmit).getTime();
+      const now = new Date().getTime();
+      const tenMinutes = 10 * 60 * 1000;
+      return now - lastTime < tenMinutes;
+    }
+    return false;
+  };
+
+  const handleSubmit = async () => {
+    if (checkDuplicateSubmission()) {
+      alert('You have already submitted recently. Please wait 10 minutes before submitting again.');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const payload = {
+      full_name: formData.fullName,
+      mobile: `+91${formData.mobile}`,
+      otp_verified: formData.otpVerified,
+      salon_name: formData.salonName,
+      google_maps_url: formData.googleMapsUrl,
+      city: formData.city,
+      pincode: formData.pincode,
+      address: formData.address,
+      menu_card_url: formData.menuCardUrl,
+      gallery_urls: formData.galleryUrls,
+      source: {
+        utm_source: urlParams.get('utm_source') || '',
+        utm_medium: urlParams.get('utm_medium') || '',
+        utm_campaign: urlParams.get('utm_campaign') || '',
+        fbclid: urlParams.get('fbclid') || '',
+        referrer: document.referrer,
+      },
+      client_ts: new Date().toISOString(),
+      user_agent: navigator.userAgent,
+      consent: formData.consent,
+    };
+
+    console.log('Submitting payload:', payload);
+
+    await new Promise(resolve => setTimeout(resolve, 2000));
+
+    localStorage.setItem(SUBMISSION_COOKIE, new Date().toISOString());
+    localStorage.removeItem(STORAGE_KEY);
+    
+    setIsSubmitting(false);
+    setShowSuccess(true);
+  };
+
+  if (showSuccess) {
+    return (
+      <SuccessScreen
+        onAddPhotos={() => {
+          setShowSuccess(false);
+          setCurrentStep(3);
+        }}
+        onPrivacy={() => window.open('/privacy', '_blank')}
+        onWhatsApp={() => window.open('https://wa.me/919876543210', '_blank')}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <WizardHeader
+        currentStep={currentStep}
+        totalSteps={4}
+        onClose={() => window.confirm('Are you sure you want to close? Your progress will be saved.') && window.history.back()}
+        onBack={handleBack}
+        canGoBack={currentStep > 1}
+      />
+
+      <div className="max-w-md mx-auto px-6 py-8 pb-24">
+        {currentStep === 1 && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-2xl font-semibold font-heading mb-2">About You</h2>
+              <p className="text-muted-foreground text-sm">Let's start with your basic information</p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="fullName" className="text-sm font-medium">
+                Full Name <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                id="fullName"
+                value={formData.fullName}
+                onChange={e => updateField('fullName', e.target.value)}
+                placeholder="Enter your full name"
+                className="h-12 text-base"
+                data-testid="input-fullname"
+              />
+            </div>
+
+            <PhoneInput
+              value={formData.mobile}
+              onChange={val => updateField('mobile', val)}
+            />
+
+            {formData.mobile.length === 10 && !formData.otpVerified && (
+              <Button
+                onClick={sendOTP}
+                variant="outline"
+                className="w-full"
+                data-testid="button-send-otp"
+              >
+                Send OTP
+              </Button>
+            )}
+
+            {showOtp && !formData.otpVerified && (
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Enter OTP</Label>
+                <OTPInput
+                  onComplete={verifyOTP}
+                  onResend={sendOTP}
+                  isVerifying={isVerifying}
+                />
+              </div>
+            )}
+
+            {formData.otpVerified && (
+              <div className="flex items-center gap-2 p-3 bg-chart-3/10 text-chart-3 rounded-lg">
+                <div className="w-5 h-5 rounded-full bg-chart-3 flex items-center justify-center text-white text-xs">✓</div>
+                <span className="text-sm font-medium">Mobile verified successfully</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {currentStep === 2 && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-2xl font-semibold font-heading mb-2">Salon Details</h2>
+              <p className="text-muted-foreground text-sm">Tell us about your salon</p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="salonName" className="text-sm font-medium">
+                Salon/Outlet Name <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                id="salonName"
+                value={formData.salonName}
+                onChange={e => updateField('salonName', e.target.value)}
+                placeholder="Enter salon name"
+                className="h-12 text-base"
+                data-testid="input-salonname"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="googleMaps" className="text-sm font-medium">
+                Google Business / Maps Link
+              </Label>
+              <Input
+                id="googleMaps"
+                type="url"
+                value={formData.googleMapsUrl}
+                onChange={e => updateField('googleMapsUrl', e.target.value)}
+                placeholder="https://google.com/maps/..."
+                className="h-12 text-base"
+                data-testid="input-googlemaps"
+              />
+              {formData.googleMapsUrl && !isValidGoogleMapsUrl(formData.googleMapsUrl) && (
+                <p className="text-xs text-destructive">Must be a valid Google Maps link</p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="city" className="text-sm font-medium">
+                  City <span className="text-destructive">*</span>
+                </Label>
+                <Input
+                  id="city"
+                  value={formData.city}
+                  onChange={e => updateField('city', e.target.value)}
+                  placeholder="Enter city"
+                  className="h-12 text-base"
+                  data-testid="input-city"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="pincode" className="text-sm font-medium">
+                  Pincode <span className="text-destructive">*</span>
+                </Label>
+                <Input
+                  id="pincode"
+                  value={formData.pincode}
+                  onChange={e => updateField('pincode', e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="123456"
+                  className="h-12 text-base"
+                  data-testid="input-pincode"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="address" className="text-sm font-medium">
+                Address (Optional)
+              </Label>
+              <Textarea
+                id="address"
+                value={formData.address}
+                onChange={e => updateField('address', e.target.value)}
+                placeholder="Enter full address"
+                rows={3}
+                className="text-base resize-none"
+                data-testid="input-address"
+              />
+            </div>
+          </div>
+        )}
+
+        {currentStep === 3 && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-2xl font-semibold font-heading mb-2">Media</h2>
+              <p className="text-muted-foreground text-sm">Upload photos of your salon</p>
+            </div>
+
+            <ImageUpload
+              value={formData.menuCardUrl}
+              onChange={val => updateField('menuCardUrl', val)}
+              label="Menu Card Photo"
+              required
+            />
+
+            <div className="border-t pt-6">
+              <MultiImageUpload
+                value={formData.galleryUrls}
+                onChange={val => updateField('galleryUrls', val)}
+                min={3}
+                max={8}
+              />
+            </div>
+          </div>
+        )}
+
+        {currentStep === 4 && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-2xl font-semibold font-heading mb-2">Review & Submit</h2>
+              <p className="text-muted-foreground text-sm">Review your information before submitting</p>
+            </div>
+
+            <ReviewCard icon={User} title="About You" onEdit={() => setCurrentStep(1)}>
+              <ReviewItem label="Name" value={formData.fullName} />
+              <ReviewItem label="Mobile" value={`+91 ${formData.mobile.slice(0, 5)} ${formData.mobile.slice(5)}`} />
+            </ReviewCard>
+
+            <ReviewCard icon={Building2} title="Salon Details" onEdit={() => setCurrentStep(2)}>
+              <ReviewItem label="Salon Name" value={formData.salonName} />
+              <ReviewItem label="City" value={formData.city} />
+              <ReviewItem label="Pincode" value={formData.pincode} />
+              {formData.address && <ReviewItem label="Address" value={formData.address} />}
+            </ReviewCard>
+
+            <ReviewCard icon={Camera} title="Media" onEdit={() => setCurrentStep(3)}>
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <img src={formData.menuCardUrl} alt="Menu" className="w-16 h-16 object-cover rounded" />
+                  <span className="text-sm">Menu Card</span>
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  {formData.galleryUrls.map((url, i) => (
+                    <img key={i} src={url} alt={`Gallery ${i + 1}`} className="w-full aspect-square object-cover rounded" />
+                  ))}
+                </div>
+              </div>
+            </ReviewCard>
+
+            <div className="flex items-start gap-3 p-4 border rounded-lg">
+              <Checkbox
+                id="consent"
+                checked={formData.consent}
+                onCheckedChange={checked => updateField('consent', !!checked)}
+                data-testid="checkbox-consent"
+              />
+              <Label htmlFor="consent" className="text-sm leading-relaxed cursor-pointer">
+                I agree that my details & photos may be shown to customers and accept the{' '}
+                <a href="/privacy" target="_blank" className="text-primary underline">
+                  Privacy Policy
+                </a>
+                .
+              </Label>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <WizardFooter
+        onNext={currentStep === 4 ? handleSubmit : handleNext}
+        disabled={
+          (currentStep === 1 && !canProceedStep1) ||
+          (currentStep === 2 && !canProceedStep2) ||
+          (currentStep === 3 && !canProceedStep3) ||
+          (currentStep === 4 && !canSubmit)
+        }
+        isSubmitting={isSubmitting}
+        isLastStep={currentStep === 4}
+      />
+    </div>
+  );
+}
