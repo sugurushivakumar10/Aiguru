@@ -89,7 +89,11 @@ export default function WizardForm() {
 
   const isValidGoogleMapsUrl = (url: string) => {
     if (!url) return true;
-    return url.includes('google.com/maps') || url.includes('g.page') || url.includes('goo.gl/maps');
+    return url.includes('google.com/maps') || 
+           url.includes('maps.google.com') ||
+           url.includes('g.page') || 
+           url.includes('goo.gl') ||
+           url.includes('maps.app.goo.gl');
   };
 
   const canProceedStep2 = formData.salonName.trim() && 
