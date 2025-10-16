@@ -1,0 +1,108 @@
+prompt: build a mobile wizard lead form for salon owners
+
+goal: capture qualified salon-owner leads from ig/fb ads via a 4-step mobile wizard with progress, camera uploads, and webhook submission.
+
+stack (choose one):
+
+next.js + tailwind (preferred) or vanilla html/css/js.
+
+use lightweight libs only (no heavy ui kits).
+
+deployable on vercel/netlify; env variables for keys/urls.
+
+screens / steps
+
+global chrome
+
+sticky top mini-tabs + progress bar: About You → Salon Details → Media → Review
+
+close (×), back arrow, % complete.
+
+sticky bottom CTA: Next / Submit (disabled until valid).
+
+form autosave in localStorage (per step).
+
+step 1 — about you
+
+full_name* (text)
+
+mobile* (tel, india; +91 mask; 10 digits)
+
+otp verify (send → input 6 digits; mock api if needed)
+
+helper text: “we’ll only use this to contact you”
+
+validation: required, phone pattern; block duplicate submits within 10 min (cookie)
+
+step 2 — salon details
+
+salon/outlet_name* (text)
+
+google business / maps link (url, optional but validated → must contain google.com/maps, g.page, or goo.gl/maps)
+
+city* (text) and pincode* (6 digits)
+
+optional address (textarea)
+
+note: show tiny preview chip if google link resolves (title + rating when available; otherwise keep as plain url)
+
+step 3 — media (uploads)
+
+section a: menu card
+
+menu_card_photo* (single image)
+
+buttons: Upload and Take a Picture (use capture=\"environment\" on mobile)
+
+live preview, replace/remove.
+
+section b: gallery
+
+outlet gallery photos (multi-image 3–8 recommended)
+
+grid previews with remove/reorder (drag).
+
+show remaining count (e.g., “2 / 8 uploaded”)
+
+upload rules
+
+image types: jpg/png/webp; max 8MB each (compress to ≤ 1MB client-side at 1600px long edge; retain exif orientation).
+
+display upload status (spinner → check).
+
+if offline mid-upload, queue and retry.
+
+step 4 — review & submit
+
+read-only summary cards: About You, Salon Details, Media (thumbnails).
+
+edit links jump back to step.
+
+consent checkbox*: “I agree that my details & photos may be shown to customers and accept the Privacy Policy.”
+
+submit → success → Thank You screen:
+
+“we’ll contact you in 24 hours”
+
+buttons: “add more photos”, “go to privacy”, “whatsapp support”
+
+data model (payload)
+
+on submit, POST JSON to POST https://YOUR_WEBHOOK/lead:
+
+{
+  "full_name": "...",
+  "mobile": "+91XXXXXXXXXX",
+  "otp_verified": true,
+  "salon_name": "...",
+  "google_maps_url": "...",
+  "city": "...",
+  "pincode": "XXXXXX",
+  "address": "...",
+  "menu_card_url": "https://storage/.../menu.jpg",
+  "gallery_urls": ["https://storage/.../1.jpg", "..."],
+  "source": {"utm_source":"...", "utm_medium":"...", "utm_campaign":"...", "fbclid":"...", "referrer": "..."},
+  "client_ts": "ISO8601",
+  "user_agent": "...",
+  "consent": true
+}
