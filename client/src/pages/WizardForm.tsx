@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import { User, Building2, Camera } from "lucide-react";
+import { User, Building2, Camera, MapPin, Loader2 } from "lucide-react";
 import WizardHeader from "@/components/WizardHeader";
 import WizardFooter from "@/components/WizardFooter";
 import PhoneInput from "@/components/PhoneInput";
@@ -13,6 +13,7 @@ import ImageUpload from "@/components/ImageUpload";
 import MultiImageUpload from "@/components/MultiImageUpload";
 import ReviewCard, { ReviewItem } from "@/components/ReviewCard";
 import SuccessScreen from "@/components/SuccessScreen";
+import { useToast } from "@/hooks/use-toast";
 
 interface FormData {
   fullName: string;
@@ -32,11 +33,13 @@ const STORAGE_KEY = 'salon_wizard_form';
 const SUBMISSION_COOKIE = 'last_submission';
 
 export default function WizardForm() {
+  const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(1);
   const [showOtp, setShowOtp] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [isDetectingLocation, setIsDetectingLocation] = useState(false);
   const [formData, setFormData] = useState<FormData>({
     fullName: '',
     mobile: '',
@@ -112,6 +115,85 @@ export default function WizardForm() {
     } finally {
       setIsVerifying(false);
     }
+  };
+
+  const detectLocation = async () => {
+    if (!navigator.geolocation) {
+      toast({
+        title: "Location not supported",
+        description: "Your browser doesn't support location detection",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsDetectingLocation(true);
+    
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+          
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&addressdetails=1`,
+            {
+              headers: {
+                'User-Agent': 'SalonLeadCapture/1.0'
+              }
+            }
+          );
+          
+          if (response.ok) {
+            const data = await response.json();
+            const address = data.address;
+            
+            const city = address.city || address.town || address.village || address.state_district || '';
+            const pincode = address.postcode || '';
+            
+            if (city) updateField('city', city);
+            if (pincode) updateField('pincode', pincode);
+            
+            toast({
+              title: "Location detected",
+              description: `${city}${pincode ? ', ' + pincode : ''} filled automatically`,
+            });
+          } else {
+            throw new Error('Failed to get address');
+          }
+        } catch (error) {
+          console.error('Reverse geocoding error:', error);
+          toast({
+            title: "Could not get address",
+            description: "Please enter your city and pincode manually",
+            variant: "destructive",
+          });
+        } finally {
+          setIsDetectingLocation(false);
+        }
+      },
+      (error) => {
+        console.error('Geolocation error:', error);
+        let message = 'Please enter your city and pincode manually';
+        
+        if (error.code === error.PERMISSION_DENIED) {
+          message = 'Location access denied. Please allow location access and try again.';
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          message = 'Location unavailable. Please enter manually.';
+        }
+        
+        toast({
+          title: "Location detection failed",
+          description: message,
+          variant: "destructive",
+        });
+        setIsDetectingLocation(false);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0
+      }
+    );
   };
 
   const canProceedStep1 = formData.fullName.trim() && 
@@ -336,33 +418,56 @@ export default function WizardForm() {
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="city" className="text-sm font-medium">
-                  City <span className="text-destructive">*</span>
-                </Label>
-                <Input
-                  id="city"
-                  value={formData.city}
-                  onChange={e => updateField('city', e.target.value)}
-                  placeholder="Enter city"
-                  className="h-12 text-base"
-                  data-testid="input-city"
-                />
-              </div>
+            <div className="space-y-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={detectLocation}
+                disabled={isDetectingLocation}
+                className="w-full h-12"
+                data-testid="button-detect-location"
+              >
+                {isDetectingLocation ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Detecting location...
+                  </>
+                ) : (
+                  <>
+                    <MapPin className="mr-2 h-4 w-4" />
+                    Use My Location
+                  </>
+                )}
+              </Button>
 
-              <div className="space-y-2">
-                <Label htmlFor="pincode" className="text-sm font-medium">
-                  Pincode <span className="text-destructive">*</span>
-                </Label>
-                <Input
-                  id="pincode"
-                  value={formData.pincode}
-                  onChange={e => updateField('pincode', e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  placeholder="123456"
-                  className="h-12 text-base"
-                  data-testid="input-pincode"
-                />
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="city" className="text-sm font-medium">
+                    City <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    id="city"
+                    value={formData.city}
+                    onChange={e => updateField('city', e.target.value)}
+                    placeholder="Enter city"
+                    className="h-12 text-base"
+                    data-testid="input-city"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="pincode" className="text-sm font-medium">
+                    Pincode <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    id="pincode"
+                    value={formData.pincode}
+                    onChange={e => updateField('pincode', e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="123456"
+                    className="h-12 text-base"
+                    data-testid="input-pincode"
+                  />
+                </div>
               </div>
             </div>
 
