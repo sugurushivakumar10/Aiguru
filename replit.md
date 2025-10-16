@@ -6,9 +6,41 @@ A mobile-first 4-step wizard form application designed to capture qualified salo
 
 The wizard guides users through: About You (contact verification) → Salon Details (business information) → Media (photo uploads) → Review & Submit.
 
+**Status**: Fully functional MVP with all core features implemented and tested.
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+
+## Recent Changes (Oct 16, 2025)
+
+### Backend Implementation
+- Created complete REST API with Express.js
+- Mock OTP service (sends/verifies 6-digit codes, logs to console)
+- Image upload endpoint with multer (saves to `/uploads` directory)
+- Lead submission endpoint with webhook forwarding
+- All validation schemas using Zod
+
+### API Endpoints
+- `POST /api/otp/send` - Send OTP to mobile (mock implementation)
+- `POST /api/otp/verify` - Verify OTP code
+- `POST /api/upload` - Upload and compress images
+- `POST /api/leads` - Submit complete lead form
+
+### Features Implemented
+- Form auto-save to localStorage per step
+- Duplicate submission prevention (10-minute cooldown)
+- Client-side image compression (max 1MB, 1600px)
+- UTM parameter tracking from URL query strings
+- Webhook submission to external endpoint (configurable via WEBHOOK_URL env var)
+- Mobile-optimized UI with sticky header/footer navigation
+
+### Testing
+- End-to-end test completed successfully
+- Verified all 4 wizard steps function correctly
+- OTP send/verify workflow tested
+- Form persistence across steps validated
+- Navigation and validation confirmed working
 
 ## System Architecture
 
