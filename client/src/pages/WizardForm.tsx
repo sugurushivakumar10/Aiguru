@@ -134,6 +134,9 @@ export default function WizardForm() {
         try {
           const { latitude, longitude } = position.coords;
           
+          // Generate Google Maps URL from coordinates
+          const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+          
           const response = await fetch(
             `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&addressdetails=1`,
             {
@@ -150,12 +153,14 @@ export default function WizardForm() {
             const city = address.city || address.town || address.village || address.state_district || '';
             const pincode = address.postcode || '';
             
+            // Auto-fill all fields including Google Maps URL
             if (city) updateField('city', city);
             if (pincode) updateField('pincode', pincode);
+            updateField('googleMapsUrl', googleMapsUrl);
             
             toast({
               title: "Location detected",
-              description: `${city}${pincode ? ', ' + pincode : ''} filled automatically`,
+              description: `${city}${pincode ? ', ' + pincode : ''} and Maps link filled automatically`,
             });
           } else {
             throw new Error('Failed to get address');
