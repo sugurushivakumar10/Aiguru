@@ -421,7 +421,7 @@ export default function WizardForm() {
                 ) : (
                   <>
                     <MapPin className="mr-2 h-4 w-4" />
-                    Use My Location
+                    Use My Location (Auto-fill Maps)
                   </>
                 )}
               </Button>
