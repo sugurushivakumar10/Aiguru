@@ -6,7 +6,7 @@ A mobile-first 4-step wizard form designed to capture qualified salon owner lead
 
 - ✨ **4-Step Wizard Flow**: About You → Salon Details → Media → Review
 - 📱 **Mobile-Optimized**: Touch-friendly UI with sticky navigation
-- 🔐 **OTP Verification**: Mobile number verification (mock implementation)
+- ⚠️ **OTP Verification**: Temporarily disabled (no SMS service needed for deployment)
 - 📍 **Location Detection**: Auto-fill city/pincode using GPS (Nominatim reverse geocoding)
 - 📸 **Image Uploads**: Menu card + gallery photos with client-side compression
 - 💾 **Auto-Save**: Form data persists in localStorage
@@ -46,7 +46,7 @@ A mobile-first 4-step wizard form designed to capture qualified salon owner lead
 ### Step 1: About You
 - Full name input
 - Mobile number with +91 prefix (10 digits)
-- OTP verification (6-digit code)
+- ⚠️ **OTP verification temporarily disabled** (for quick deployment)
 - Duplicate submission prevention (10-minute cooldown)
 
 ### Step 2: Salon Details
@@ -145,16 +145,22 @@ When a lead is submitted, the following JSON is POSTed to your webhook URL:
 }
 ```
 
-## OTP Implementation
+## OTP Implementation (Currently Disabled)
 
-The current implementation uses a **mock OTP system** for development:
-- OTPs are logged to the console
-- Any 6-digit code will verify successfully within 10 minutes
-- For production, integrate with:
-  - **Twilio** - SMS gateway
-  - **MSG91** - Indian SMS service
-  - **AWS SNS** - Amazon SMS service
-  - **Firebase Auth** - Phone authentication
+⚠️ **OTP verification is temporarily disabled** to allow deployment without SMS service integration.
+
+The app currently:
+- Collects mobile numbers without verification
+- Sets `otpVerified: false` in all submissions
+- Displays a notice to users about disabled verification
+
+**To enable OTP in production**, integrate with:
+- **MSG91** (~₹0.15-0.25 per SMS) - Best for India
+- **Fast2SMS** (~₹0.10-0.15 per SMS) - Cheapest option
+- **Twilio** (~₹0.50-1.00 per SMS) - Global standard
+- **AWS SNS** (~₹0.50 per SMS) - AWS ecosystem
+
+**Re-enable OTP**: Uncomment OTP UI in `WizardForm.tsx` and integrate SMS service
 
 ## Image Storage
 

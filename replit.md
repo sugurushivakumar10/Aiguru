@@ -39,10 +39,11 @@ Preferred communication style: Simple, everyday language.
 ### Testing
 - End-to-end test completed successfully
 - Verified all 4 wizard steps function correctly
-- OTP send/verify workflow tested
+- ⚠️ OTP verification temporarily disabled (removed for deployment without SMS service)
 - Form persistence across steps validated
 - Navigation and validation confirmed working
 - Location detection tested with GPS and reverse geocoding (auto-fills Mumbai/400070)
+- Simplified flow tested: name + mobile only (no OTP required)
 
 ## System Architecture
 
