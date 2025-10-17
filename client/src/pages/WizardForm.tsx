@@ -154,9 +154,14 @@ export default function WizardForm() {
             const pincode = address.postcode || '';
             
             // Auto-fill all fields including Google Maps URL
+            console.log('[Location] GPS coords:', latitude, longitude);
+            console.log('[Location] Generated Maps URL:', googleMapsUrl);
+            
             if (city) updateField('city', city);
             if (pincode) updateField('pincode', pincode);
             updateField('googleMapsUrl', googleMapsUrl);
+            
+            console.log('[Location] Updated googleMapsUrl field to:', googleMapsUrl);
             
             toast({
               title: "Location detected",
