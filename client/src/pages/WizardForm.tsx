@@ -197,8 +197,7 @@ export default function WizardForm() {
   };
 
   const canProceedStep1 = formData.fullName.trim() && 
-    formData.mobile.length === 10 && 
-    formData.otpVerified;
+    formData.mobile.length === 10;
 
   const isValidGoogleMapsUrl = (url: string) => {
     if (!url) return true;
@@ -256,7 +255,7 @@ export default function WizardForm() {
       const payload = {
         fullName: formData.fullName,
         mobile: `+91${formData.mobile}`,
-        otpVerified: formData.otpVerified,
+        otpVerified: false, // Temporarily disabled
         salonName: formData.salonName,
         googleMapsUrl: formData.googleMapsUrl,
         city: formData.city,
@@ -348,34 +347,11 @@ export default function WizardForm() {
               onChange={val => updateField('mobile', val)}
             />
 
-            {formData.mobile.length === 10 && !formData.otpVerified && (
-              <Button
-                onClick={sendOTP}
-                variant="outline"
-                className="w-full"
-                data-testid="button-send-otp"
-              >
-                Send OTP
-              </Button>
-            )}
-
-            {showOtp && !formData.otpVerified && (
-              <div className="space-y-2">
-                <Label className="text-sm font-medium">Enter OTP</Label>
-                <OTPInput
-                  onComplete={verifyOTP}
-                  onResend={sendOTP}
-                  isVerifying={isVerifying}
-                />
-              </div>
-            )}
-
-            {formData.otpVerified && (
-              <div className="flex items-center gap-2 p-3 bg-chart-3/10 text-chart-3 rounded-lg">
-                <div className="w-5 h-5 rounded-full bg-chart-3 flex items-center justify-center text-white text-xs">✓</div>
-                <span className="text-sm font-medium">Mobile verified successfully</span>
-              </div>
-            )}
+            <div className="p-3 bg-muted rounded-lg border border-border">
+              <p className="text-sm text-muted-foreground">
+                ℹ️ OTP verification is temporarily disabled. Your mobile number will be saved without verification.
+              </p>
+            </div>
           </div>
         )}
 
