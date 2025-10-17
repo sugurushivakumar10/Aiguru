@@ -156,12 +156,16 @@ export default function WizardForm() {
             // Auto-fill all fields including Google Maps URL
             console.log('[Location] GPS coords:', latitude, longitude);
             console.log('[Location] Generated Maps URL:', googleMapsUrl);
+            console.log('[Location] Before update - googleMapsUrl field:', formData.googleMapsUrl);
             
             if (city) updateField('city', city);
             if (pincode) updateField('pincode', pincode);
             updateField('googleMapsUrl', googleMapsUrl);
             
-            console.log('[Location] Updated googleMapsUrl field to:', googleMapsUrl);
+            console.log('[Location] After update - googleMapsUrl field should be:', googleMapsUrl);
+            
+            // Alert to confirm
+            alert(`Maps URL set to: ${googleMapsUrl}`);
             
             toast({
               title: "Location detected",
