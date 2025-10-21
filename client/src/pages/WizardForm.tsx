@@ -319,7 +319,7 @@ export default function WizardForm() {
           setCurrentStep(3);
         }}
         onPrivacy={() => window.open('/privacy', '_blank')}
-        onWhatsApp={() => window.open('https://wa.me/919876543210', '_blank')}
+        onWhatsApp={() => window.open('https://wa.me/919036654533', '_blank')}
       />
     );
   }
