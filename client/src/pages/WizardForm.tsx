@@ -25,6 +25,7 @@ interface FormData {
   pincode: string;
   address: string;
   menuCardUrl: string;
+  noMenuCard: boolean;
   galleryUrls: string[];
   consent: boolean;
 }
@@ -50,6 +51,7 @@ export default function WizardForm() {
     pincode: '',
     address: '',
     menuCardUrl: '',
+    noMenuCard: false,
     galleryUrls: [],
     consent: false,
   });
@@ -227,7 +229,7 @@ export default function WizardForm() {
     formData.pincode.length === 6 &&
     isValidGoogleMapsUrl(formData.googleMapsUrl);
 
-  const canProceedStep3 = formData.menuCardUrl && formData.galleryUrls.length >= 3;
+  const canProceedStep3 = true;
 
   const canSubmit = canProceedStep1 && canProceedStep2 && canProceedStep3 && formData.consent;
 
@@ -494,21 +496,41 @@ export default function WizardForm() {
           <div className="space-y-6">
             <div>
               <h2 className="text-2xl font-semibold font-heading mb-2">Media</h2>
-              <p className="text-muted-foreground text-sm">Upload photos of your salon</p>
+              <p className="text-muted-foreground text-sm">Upload photos of your salon (Optional)</p>
             </div>
 
-            <ImageUpload
-              value={formData.menuCardUrl}
-              onChange={val => updateField('menuCardUrl', val)}
-              label="Menu Card Photo"
-              required
-            />
+            <div className="space-y-4">
+              <ImageUpload
+                value={formData.menuCardUrl}
+                onChange={val => updateField('menuCardUrl', val)}
+                label="Menu Card Photo (Optional)"
+                required={false}
+                disabled={formData.noMenuCard}
+              />
+
+              <div className="flex items-center gap-3 p-3 border rounded-lg bg-muted/30">
+                <Checkbox
+                  id="noMenuCard"
+                  checked={formData.noMenuCard}
+                  onCheckedChange={checked => {
+                    updateField('noMenuCard', !!checked);
+                    if (checked) {
+                      updateField('menuCardUrl', '');
+                    }
+                  }}
+                  data-testid="checkbox-no-menu-card"
+                />
+                <Label htmlFor="noMenuCard" className="text-sm cursor-pointer">
+                  I do not have a menu card
+                </Label>
+              </div>
+            </div>
 
             <div className="border-t pt-6">
               <MultiImageUpload
                 value={formData.galleryUrls}
                 onChange={val => updateField('galleryUrls', val)}
-                min={3}
+                min={0}
                 max={8}
               />
             </div>

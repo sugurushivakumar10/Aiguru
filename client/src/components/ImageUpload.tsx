@@ -8,9 +8,10 @@ interface ImageUploadProps {
   onChange: (dataUrl: string) => void;
   label: string;
   required?: boolean;
+  disabled?: boolean;
 }
 
-export default function ImageUpload({ value, onChange, label, required }: ImageUploadProps) {
+export default function ImageUpload({ value, onChange, label, required, disabled }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -78,7 +79,7 @@ export default function ImageUpload({ value, onChange, label, required }: ImageU
           </div>
         </div>
       ) : (
-        <div className="border-2 border-dashed rounded-lg p-8 text-center space-y-4 min-h-48 flex flex-col items-center justify-center">
+        <div className={`border-2 border-dashed rounded-lg p-8 text-center space-y-4 min-h-48 flex flex-col items-center justify-center ${disabled ? 'opacity-50' : ''}`}>
           {uploading ? (
             <Loader2 className="w-12 h-12 text-muted-foreground animate-spin" />
           ) : (
@@ -89,7 +90,7 @@ export default function ImageUpload({ value, onChange, label, required }: ImageU
             <Button
               variant="outline"
               onClick={() => fileInputRef.current?.click()}
-              disabled={uploading}
+              disabled={uploading || disabled}
               data-testid="button-upload-image"
             >
               <Upload className="w-4 h-4 mr-2" />
@@ -98,7 +99,7 @@ export default function ImageUpload({ value, onChange, label, required }: ImageU
             <Button
               variant="default"
               onClick={() => cameraInputRef.current?.click()}
-              disabled={uploading}
+              disabled={uploading || disabled}
               data-testid="button-camera-image"
             >
               <Camera className="w-4 h-4 mr-2" />

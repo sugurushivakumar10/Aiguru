@@ -71,7 +71,7 @@ export default function MultiImageUpload({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium">
-          Outlet Gallery Photos ({min}–{max} recommended)
+          Outlet Gallery Photos ({min > 0 ? `${min}–${max} recommended` : `Optional, up to ${max}`})
         </p>
         <span className="text-xs text-muted-foreground" data-testid="text-gallery-count">
           {value.length} / {max} uploaded
