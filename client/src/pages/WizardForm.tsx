@@ -548,20 +548,34 @@ export default function WizardForm() {
               </div>
             </ReviewCard>
 
-            <div className="flex items-start gap-3 p-4 border rounded-lg">
-              <Checkbox
-                id="consent"
-                checked={formData.consent}
-                onCheckedChange={checked => updateField('consent', !!checked)}
-                data-testid="checkbox-consent"
-              />
-              <Label htmlFor="consent" className="text-sm leading-relaxed cursor-pointer">
-                I agree that my details & photos may be shown to customers and accept the{' '}
-                <a href="/privacy" target="_blank" className="text-primary underline">
-                  Privacy Policy
-                </a>
-                .
-              </Label>
+            <div className="space-y-4">
+              <div className="p-4 border rounded-lg bg-muted/50">
+                <p className="text-sm font-medium mb-2">Declaration</p>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  By submitting this form, I agree to share my salon details with Groomly for onboarding and profile creation. I confirm that:
+                </p>
+                <ul className="mt-2 space-y-1 text-xs text-muted-foreground list-disc pl-5">
+                  <li>My details will be used only for creating and maintaining my salon profile.</li>
+                  <li>Groomly may display these details to customers for discovery and booking.</li>
+                  <li>I allow Groomly to use images, videos, and content from social media platforms and Google for the app.</li>
+                </ul>
+              </div>
+
+              <div className="flex items-start gap-3 p-4 border rounded-lg">
+                <Checkbox
+                  id="consent"
+                  checked={formData.consent}
+                  onCheckedChange={checked => updateField('consent', !!checked)}
+                  data-testid="checkbox-consent"
+                />
+                <Label htmlFor="consent" className="text-sm leading-relaxed cursor-pointer">
+                  I have read and agree to the{' '}
+                  <a href="/terms" target="_blank" className="text-primary underline font-medium">
+                    Terms & Conditions
+                  </a>
+                  {' '}and the above declaration.
+                </Label>
+              </div>
             </div>
           </div>
         )}
