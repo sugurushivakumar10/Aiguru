@@ -348,6 +348,8 @@ export default function WizardForm() {
               </Label>
               <Input
                 id="fullName"
+                name="name"
+                autoComplete="name"
                 value={formData.fullName}
                 onChange={e => updateField('fullName', e.target.value)}
                 placeholder="Enter your full name"
@@ -382,6 +384,8 @@ export default function WizardForm() {
               </Label>
               <Input
                 id="salonName"
+                name="organization"
+                autoComplete="organization"
                 value={formData.salonName}
                 onChange={e => updateField('salonName', e.target.value)}
                 placeholder="Enter salon name"
@@ -396,7 +400,9 @@ export default function WizardForm() {
               </Label>
               <Input
                 id="googleMaps"
+                name="url"
                 type="url"
+                autoComplete="url"
                 value={formData.googleMapsUrl}
                 onChange={e => updateField('googleMapsUrl', e.target.value)}
                 placeholder="https://google.com/maps/..."
@@ -437,6 +443,8 @@ export default function WizardForm() {
                   </Label>
                   <Input
                     id="city"
+                    name="city"
+                    autoComplete="address-level2"
                     value={formData.city}
                     onChange={e => updateField('city', e.target.value)}
                     placeholder="Enter city"
@@ -451,6 +459,8 @@ export default function WizardForm() {
                   </Label>
                   <Input
                     id="pincode"
+                    name="pincode"
+                    autoComplete="postal-code"
                     value={formData.pincode}
                     onChange={e => updateField('pincode', e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="123456"
@@ -467,6 +477,8 @@ export default function WizardForm() {
               </Label>
               <Textarea
                 id="address"
+                name="address"
+                autoComplete="street-address"
                 value={formData.address}
                 onChange={e => updateField('address', e.target.value)}
                 placeholder="Enter full address"
